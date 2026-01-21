@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>POPO接龙工具</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .chain-box { border: 2px solid #0078ff; border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .participant { padding: 8px; border-bottom: 1px solid #eee; }
+        .btn { background: #0078ff; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; }
+        input { padding: 10px; border: 1px solid #ddd; border-radius: 5px; width: 200px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>POPO接龙工具</h2>
+        
+        <div id="chainControl">
+            <input type="text" id="topicInput" placeholder="输入接龙主题">
+            <button class="btn" onclick="startChain()">开始接龙</button>
+        </div>
+        
+        <div id="chainBox" class="chain-box" style="display:none">
+            <h3 id="topicDisplay"></h3>
+            <div id="participantList"></div>
+            
+            <div style="margin-top: 20px;">
+                <input type="text" id="nameInput" placeholder="输入你的名字">
+                <button class="btn" onclick="joinChain()">+1 参与</button>
+                <button class="btn" onclick="endChain()" style="background:#ff4757">结束接龙</button>
+                <button class="btn" onclick="copyResult()">复制结果</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chainData = { active: false, topic: '', participants: [], startTime: '' };
+
+        function startChain() {
+            const topic = document.getElementById('topicInput').value.trim();
+            if (!topic) return alert('请输入接龙主题');
+            
+            chainData = {
+                active: true,
+                topic: topic,
+                participants: [],
+                startTime: new Date().toLocaleString()
+            };
+            
+            document.getElementById('chainControl').style.display = 'none';
+            document.getElementById('chainBox').style.display = 'block';
+            updateDisplay();
+        }
+
+        function joinChain() {
+            if (!chainData.active) return alert('请先开始接龙');
+            
+            const name = document.getElementById('nameInput').value.trim();
+            if (!name) return alert('请输入名字');
+            
+            if (!chainData.participants.includes(name)) {
+                chainData.participants.push(name);
+                document.getElementById('nameInput').value = '';
+                updateDisplay();
+            } else {
+                alert('您已参与过本次接龙');
+            }
+        }
+
+        function endChain() {
+            chainData.active = false;
+            updateDisplay();
+            alert('接龙已结束！');
+        }
+
+        function updateDisplay() {
+            document.getElementById('topicDisplay').textContent = 
+                chainData.topic + (chainData.active ? ' 🔄进行中' : ' ✅已结束');
+            
+            const listDiv = document.getElementById('participantList');
+            if (chainData.participants.length === 0) {
+                listDiv.innerHTML = '<div class="participant">暂无参与者</div>';
+            } else {
+                listDiv.innerHTML = chainData.participants.map((name, index) => 
+                    `<div class="participant"><strong>${index + 1}.</strong> ${name}</div>`
+                ).join('');
+            }
+        }
+
+        function copyResult() {
+            const text = `接龙结果：${chainData.topic}\n` +
+                chainData.participants.map((name, index) => 
+                    `${index + 1}. ${name}`
+                ).join('\n') + 
+                `\n总计：${chainData.participants.length}人\n开始时间：${chainData.startTime}`;
+            
+            navigator.clipboard.writeText(text)
+                .then(() => alert('接龙结果已复制到剪贴板！'))
+                .catch(err => console.error('复制失败:', err));
+        }
+    </script>
+</body>
+</html>
